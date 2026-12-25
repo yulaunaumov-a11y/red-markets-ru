@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Проверка интерфейса</title
+  ><link rel="stylesheet" href="sheet.css" />
+  <div style="height: 720px; width: 850px; margin: auto">
+    <div class="rm"></div>
+  </div>
+  <script type="module">
+    import { mount } from "./ui.mjs";
+    mount(document.querySelector(".rm"), null, "Добытчик", {
+      save: async (d) => (document.title = d.name),
+      roll: async (label) => (document.title = label),
+      ask: async () => true,
+      random: async () => 1,
+      warn: alert,
+    });
+  </script>
+</html>
