@@ -65,7 +65,7 @@ export function mount(root, record, name, api) {
     if (!w && (k.startsWith("costs.") || k === "income")) {
       const t = stats(d);
       root.querySelector("section h3").textContent =
-        `Порог безубыточности · ${t.threshold} Б / Разница · ${d.income - t.threshold} Б`;
+        `Порог безубыточности · ${t.threshold} Б / Бюджет ${t.planned} Б · Остаток ${d.income - t.planned} Б`;
     }
     if (w && k.endsWith(".mods")) {
       obj.extra = el.value.split(/[,;]+/).filter((v) => v.trim()).length;
@@ -216,10 +216,14 @@ export function mount(root, record, name, api) {
             d.s[n],
             d.p[skills[n][0]],
             n === 15 && d.spot === 6,
+            [0, 1, 3].includes(n),
           );
         return await api.roll(
           label,
           [...d.profs, ...d.specs][n - skills.length].rank,
+          undefined,
+          false,
+          n >= skills.length + d.profs.length,
         );
       }
       if (cmd === "initiative")
@@ -239,6 +243,7 @@ export function mount(root, record, name, api) {
             d.s[i],
             d.p[skills[i][0]],
             d.spot === 6 && i === 15,
+            [0, 1, 3].includes(i),
           );
         const x = d[key][i];
         return await api.roll(x.name, x.rank);

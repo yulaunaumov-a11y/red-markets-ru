@@ -11,11 +11,13 @@
   </div>
   <script type="module">
     import { mount } from "./ui.mjs";
-    if (location.hash === "#contract") {
+    if (["#job", "#contract"].includes(location.hash)) {
       globalThis.ActorSheet = class {};
       const { mountContract } = await import("./contract.mjs");
       mountContract(document.querySelector(".rm"), {
         name: "Доставка в карантинную зону",
+        record:
+          location.hash === "#job" ? (await import("./job.mjs")).draft() : null,
         actors: [],
         gm: true,
         readonly: true,

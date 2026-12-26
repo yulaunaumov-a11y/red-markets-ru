@@ -35,7 +35,11 @@ export function fresh() {
 }
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 export function stats(d) {
-  const upkeep = 2 + sum(d.gear.map((g) => g.upkeep));
+  const basic = ["Рюкзак", "Пайки"].filter(
+    (name) => !d.gear.some((g) => g.name === name),
+  ).length;
+  const upkeep = basic + sum(d.gear.map((g) => Number(g.upkeep) || 0));
+  const dependents = d.deps.length * (d.spot === 1 ? 2 : 1);
   return {
     potential: 11 - sum(d.p),
     skills:
@@ -47,7 +51,8 @@ export function stats(d) {
     cash: (d.spot === 8 ? 20 : 10) - sum(d.gear.map((g) => g.price + g.extra)),
     refresh: Math.max(0, d.p[2] - (d.spot === 8 ? 1 : 0)),
     upkeep,
-    threshold: sum(d.costs) + upkeep + d.deps.length * (d.spot === 1 ? 2 : 1),
+    threshold: sum(d.costs.slice(0, 2)) + dependents,
+    planned: sum(d.costs) + upkeep + dependents,
   };
 }
 export function errors(d) {

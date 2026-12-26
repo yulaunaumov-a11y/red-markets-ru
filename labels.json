@@ -2,7 +2,8 @@
   "TYPES": {
     "Actor": {
       "taker": "Taker",
-      "contract": "Контракт"
+      "contract": "Контракт",
+      "job": "Дело · конструктор игроков"
     },
     "Item": {
       "gear": "Снаряжение",

@@ -5,13 +5,14 @@ import { check } from "./roll.mjs";
 import { esc } from "./view.mjs";
 const id = "red-markets-ru";
 const draw = (formula) => new Roll(formula).evaluate();
-function options(label, rank, potential) {
+function options(label, rank, potential, attack) {
   return Dialog.prompt({
     title: "Проверка • Прибыль",
     label: "Бросить",
     rejectClose: false,
-    content: `<p><b>${esc(label)}</b> · +${rank}</p><select name="mode"><option value="normal">Обычная</option><option value="precision">На точность</option><option value="hard">Сложная</option>${!rank && potential ? '<option value="default">Подъём: без навыка с разрешения Рынка</option>' : ""}</select><p>Поправка (без навыка игнорируется)</p><input type="number" step="1" value="0" name="mod"><p>Спишите заряды вручную. На точность и в сложной проверке нельзя докупать бонус зарядами. Сложная требует критического успеха.</p>`,
+    content: `<p><b>${esc(label)}</b> · +${rank}</p><select name="mode"><option value="normal">Обычная</option><option value="precision">На точность</option><option value="hard">Сложная</option>${!rank && potential ? '<option value="default">Подъём: без навыка с разрешения Рынка</option>' : ""}</select><p><label><input type="checkbox" name="attack" ${attack ? "checked" : ""}> Атака по человеку · зона по красному</label></p><p>Поправка (без навыка игнорируется)</p><input type="number" step="1" value="0" name="mod"><p>Спишите заряды вручную. На точность и в сложной проверке нельзя докупать бонус зарядами. Сложная требует критического успеха.</p>`,
     callback: (html) => ({
+      attack: html.find("[name=attack]").is(":checked"),
       mode: html.find("[name=mode]").val(),
       mod: Math.trunc(Number(html.find("[name=mod]").val())),
     }),
@@ -23,12 +24,13 @@ function roll(
   rank = 0,
   potential,
   automatic = false,
+  attack = false,
 ) {
   return check(label, rank, {
     potential,
     automatic,
     draw,
-    options: () => options(label, rank, potential),
+    options: () => options(label, rank, potential, attack),
     post: (content, result) =>
       ChatMessage.create(
         {
@@ -123,6 +125,12 @@ class TakerSheet extends ActorSheet {
 }
 Hooks.once("init", () => {
   registerEquipment(id);
+  CONFIG.Actor.typeLabels.job = "TYPES.Actor.job";
+  Actors.registerSheet(id, ContractSheet, {
+    types: ["job"],
+    makeDefault: true,
+    label: "Red Markets · Дело → контракт",
+  });
   CONFIG.Actor.typeLabels.contract = "TYPES.Actor.contract";
   Actors.registerSheet(id, ContractSheet, {
     types: ["contract"],

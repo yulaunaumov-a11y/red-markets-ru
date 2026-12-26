@@ -162,7 +162,7 @@ function sheet(d, actors, name, gm) {
           ? "Выручка команды после исполнения, до вычета расходов."
           : "Контракт не принят.";
   }
-  return `<header><small>RED MARKETS / КОНТРАКТ · 322–344</small><strong>${esc(name)}</strong>${button("save", "Сохранить")}</header><section class="contract"><div class="track">${tiers.map((t, i) => `<div class="${d.tier === i + 1 ? "agreed" : ""}"><b>${d.tier ? (d.tier === i + 1 ? "✓" : "") : d.red === i + 1 ? "🔴" : d.black === i + 1 ? "⚫" : ""}</b>${t}<strong>${d.demand ? values[i] + " Б" : "—"}</strong></div>`).join("")}</div><p>Спрос ${d.demand} + предложение ${d.supply} + поправка ${d.bonus} · труд ${d.labor} · риск ${d.risk} · содержание ${d.upkeep}</p><div class="rm-grid"><article><h3>${stages[d.phase]} ${d.round ? ` / ${d.round} из ${d.limit || "?"}` : ""}</h3>${controls}</article><article><h3>${esc(d.client) || "Досье заказчика"}</h3><p>${esc(d.job)}</p><p>Переговорщик: ${esc(actors.find((a) => a.id === d.lead)?.name || "—")} · участники: ${crew.map((a) => esc(a.name)).join(", ")}</p><p>Узнали мы: ${esc(d.known.join(", ") || "—")} / заказчик: ${esc(d.seen.join(", ") || "—")}</p><p>Поддержка: ${d.support.map((i) => skillList[i]).join(", ") || "—"}</p><label>Открытые сведения, реплики, условия<textarea data-field="notes">${esc(d.notes)}</textarea></label><h3>Протокол</h3>${[
+  return `<header><small>RED MARKETS / КОНТРАКТ · 322–344</small><strong>${esc(name)}</strong>${button("save", "Сохранить")}</header><section class="contract"><div class="track">${tiers.map((t, i) => `<div class="${d.tier === i + 1 ? "agreed" : ""}"><b>${d.tier ? (d.tier === i + 1 ? "✓" : "") : d.red === i + 1 ? "🔴" : d.black === i + 1 ? "⚫" : ""}</b>${t}<strong>${d.demand ? values[i] + " Б" : "—"}</strong></div>`).join("")}</div><p>Спрос ${d.demand} + предложение ${d.supply} + поправка ${d.bonus} · труд ${d.labor} · риск ${d.risk} · содержание ${d.upkeep}</p><details><summary>Как посчитана цена · с. 229, 329–330</summary>${(d.lines || []).map((line) => `<p>${esc(line)}</p>`).join("")}<p>Минимум на жизнь = выживание + жильё + иждивенцы. Риск: ${d.team.length} × ${d.legs} = ${d.risk} Б.</p><p>База ${values[2]} + труд ${d.labor} = ${values[3]}; с риском ${values[4]}; ещё одна база → ${values[5]}; с содержанием ${values[6]} Б. Возмещение уже включено.</p></details><div class="rm-grid"><article><h3>${stages[d.phase]} ${d.round ? ` / ${d.round} из ${d.limit || "?"}` : ""}</h3>${controls}</article><article><h3>${esc(d.client) || "Досье заказчика"}</h3><p>${esc(d.job)}</p><p>Переговорщик: ${esc(actors.find((a) => a.id === d.lead)?.name || "—")} · участники: ${crew.map((a) => esc(a.name)).join(", ")}</p><p>Узнали мы: ${esc(d.known.join(", ") || "—")} / заказчик: ${esc(d.seen.join(", ") || "—")}</p><p>Поддержка: ${d.support.map((i) => skillList[i]).join(", ") || "—"}</p><label>Открытые сведения, реплики, условия<textarea data-field="notes">${esc(d.notes)}</textarea></label><h3>Протокол</h3>${[
     ...d.log,
   ]
     .reverse()
@@ -171,23 +171,38 @@ function sheet(d, actors, name, gm) {
       "",
     )}</article></div></section><footer>Каждый ход сохраняется. Секреты не записывайте в общий лист.${d.tier && d.phase !== "rejected" ? `<strong>${tiers[d.tier - 1]} · ${values[d.tier - 1]} Б</strong>` : ""}</footer>`;
 }
+import { draft, jobView, plan, updateTotal } from "./job.mjs";
 export function mountContract(root, api) {
   let d = api.record || deal(),
     busy = false;
   const actors = api.actors;
   function totals() {
-    if (d.phase !== "setup") return;
+    if (
+      ["draft", "done", "rejected"].includes(d.phase) ||
+      (d.phase !== "setup" && d.pricingVersion === 4)
+    )
+      return;
+    if (d.team.some((id) => !actors.some((a) => a.id === id))) return;
+    d.pricingVersion = 4;
+    d.lines = [];
     d.labor = d.upkeep = 0;
     d.risk = d.team.length * d.legs;
     for (const a of actors.filter((a) => d.team.includes(a.id))) {
       const st = stats(a.data);
+      d.lines.push(
+        `${a.name}: ${st.threshold} Б на жизнь, ${st.upkeep} Б на вещи`,
+      );
       d.labor += st.threshold;
       d.upkeep += st.upkeep;
     }
   }
   function paint() {
     totals();
-    root.innerHTML = sheet(d, actors, api.name, api.gm);
+    root.innerHTML =
+      d.phase === "draft"
+        ? jobView(d, actors, api.name, api.gm)
+        : sheet(d, actors, api.name, api.gm);
+    if (d.phase === "draft") updateTotal(root, d);
     if (api.readonly)
       root
         .querySelectorAll("input,button,textarea,select")
@@ -195,12 +210,17 @@ export function mountContract(root, api) {
   }
   root.oninput = ({ target: e }) => {
     if (api.readonly || busy) return;
+    if (e.dataset.offer && d.phase === "draft") {
+      d.offers[e.dataset.offer] = e.value;
+      return;
+    }
     const k = e.dataset.field;
     if (k)
       d[k] =
         e.type === "number"
           ? Math.max(0, Math.min(9999, Math.trunc(+e.value)))
           : e.value;
+    if (d.phase === "draft") updateTotal(root, d);
   };
   root.onchange = ({ target: e }) => {
     if (api.readonly || busy) return;
@@ -223,6 +243,20 @@ export function mountContract(root, api) {
     const old = structuredClone(d);
     try {
       api.validate?.();
+      if (d.team.some((id) => !actors.some((a) => a.id === id)))
+        throw Error(
+          "Не видны все Добытчики. Проверьте права Observer или откройте лист ведущим.",
+        );
+      if (d.phase === "draft") {
+        const next = await plan(d, cmd, api);
+        if (!next) return;
+        d = next;
+        totals();
+        await api.save(d);
+        paint();
+        return;
+      }
+      totals();
       const opts = Object.fromEntries(
         [...root.querySelectorAll("[data-choice]")].map((e) => [
           e.dataset.choice,
@@ -369,7 +403,36 @@ export class ContractSheet extends ActorSheet {
       readonly: !this.isEditable,
       actors,
       name: actor.name,
-      record: source ? JSON.parse(source) : null,
+      record: source
+        ? JSON.parse(source)
+        : actor.type === "job"
+          ? draft()
+          : null,
+      confirmJob: () =>
+        Dialog.confirm({
+          title: "Начать переговоры?",
+          content:
+            "<p>Этот лист перейдёт в режим контракта. Обратного перехода нет. Если хотите оставить отдельный черновик, сначала дублируйте актёра.</p>",
+          defaultYes: false,
+        }),
+      single: async (label) => {
+        const r = await new Roll("1d10[Чёрный]").evaluate();
+        await r.toMessage({
+          speaker: ChatMessage.getSpeaker({ actor }),
+          flavor: esc(label),
+        });
+        return r.total;
+      },
+      forecast: async (best) => {
+        const r = await new Roll("1d10[Красный]").evaluate();
+        await r.toMessage(
+          {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            flavor: `Прогноз против ${best}: ${r.total > best ? "есть ошибка" : "подтверждён"}`,
+          },
+          { rollMode: "blindroll" },
+        );
+      },
       warn: (s) => ui.notifications.warn(s),
       validate: () => {
         if (actor.system.record !== source)

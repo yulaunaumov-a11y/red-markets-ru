@@ -424,3 +424,23 @@
   overflow: hidden;
   flex: none;
 }
+
+.rm .builder article > label {
+  margin: 7px 0;
+}
+.rm .builder .crew {
+  margin: 8px 0;
+}
+.rm .builder [data-action="convert"] {
+  background: #923c22;
+  border-color: #ffc57c;
+}
+.rm .builder [data-total] {
+  color: #ffce70;
+}
+.rm .builder textarea {
+  height: 75px;
+}
+.rm .rm-card p {
+  color: inherit;
+}

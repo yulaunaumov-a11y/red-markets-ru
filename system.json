@@ -2,7 +2,7 @@
   "id": "red-markets-ru",
   "title": "Red Markets • Красные рынки",
   "description": "Неофициальная русская система: Добытчики и проверки Прибыли. По игре Caleb Stokes / Hebanon Games.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "compatibility": {
     "minimum": "12",
     "verified": "12.343",
@@ -16,7 +16,8 @@
   "documentTypes": {
     "Actor": {
       "taker": {},
-      "contract": {}
+      "contract": {},
+      "job": {}
     },
     "Item": {
       "gear": {},
@@ -29,7 +30,7 @@
   "background": "systems/red-markets-ru/art/loss.webp",
   "url": "https://github.com/yulaunaumov-a11y/red-markets-ru",
   "manifest": "https://raw.githubusercontent.com/yulaunaumov-a11y/red-markets-ru/main/system.json",
-  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.3.0.zip",
+  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.4.0.zip",
   "packs": [
     {
       "name": "gear",

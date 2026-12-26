@@ -1,4 +1,4 @@
-import { front, bodyMap } from "./folio.mjs";
+import { front, bodyMap, zones } from "./folio.mjs";
 import {
   spots,
   skills,
@@ -23,11 +23,11 @@ export const btn = (label, action, on = false) =>
 const grid = (s) => `<div class="rm-grid">${s}</div>`,
   row = (s) => `<div class="rm-row">${s}</div>`;
 const threats = ["Отчуждение", "Стресс", "Травма"];
-export function card(label, b, r, mod, hard = false) {
+export function card(label, b, r, mod, hard = false, attack = false) {
   let result = outcome(b, r, mod);
   if (hard && result === "Успех")
     result = "Недостаточно: нужен критический успех";
-  return `<div class="rm-card"><small>RED MARKETS / ${esc(label)}</small><div><b>${b}</b> ${b === r ? "дубль" : `${mod < 0 ? "−" : "+"} ${Math.abs(mod)} = ${b + mod} против`} <b>${r}</b></div><strong>${result}</strong></div>`;
+  return `<div class="rm-card"><small>RED MARKETS / ${esc(label)}</small><div><b>${b}</b> ${b === r ? "дубль" : `${mod < 0 ? "−" : "+"} ${Math.abs(mod)} = ${b + mod} против`} <b>${r}</b></div><strong>${result}</strong>${attack && ["Успех", "Критический успех"].includes(result) ? `<p>Зона попадания: <strong>${zones[[0, 0, 1, 1, 2, 3, 4, 4, 4, 5][r - 1]].split(" • ")[1]}</strong> · красный ${r}</p>` : ""}</div>`;
 }
 export function render(d, page, w) {
   const t = stats(d),
@@ -188,9 +188,9 @@ export function render(d, page, w) {
     text("notes", "Последствия, броня, альтернативные зоны", true);
   const money = () =>
     title(
-      `Порог безубыточности · ${t.threshold} Б  /  Разница · ${d.income - t.threshold} Б`,
+      `Порог безубыточности · ${t.threshold} Б  /  Бюджет ${t.planned} Б · Остаток ${d.income - t.planned} Б`,
     ) +
-    `<p>Учтено содержание вещей ${t.upkeep} Б и иждивенцев ${d.deps.length * (d.spot === 1 ? 2 : 1)} Б.</p>` +
+    `<p>Порог = выживание + аренда + иждивенцы (${d.deps.length * (d.spot === 1 ? 2 : 1)} Б). Содержание (${t.upkeep} Б) входит только в бюджет и ступень «Расходы».</p>` +
     grid(
       [
         "Выживание",

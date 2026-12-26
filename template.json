@@ -1,6 +1,7 @@
 {
   "Actor": {
-    "types": ["taker", "contract"],
+    "types": ["taker", "contract", "job"],
+    "job": { "record": "" },
     "taker": {
       "record": ""
     },
