@@ -1,0 +1,307 @@
+@font-face {
+  font-family: rm0;
+  src: url(fonts/rubik-dirt-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: rm0;
+  src: url(fonts/rubik-dirt-cyrillic-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0400-052F, U+2116;
+}
+@font-face {
+  font-family: rm1;
+  src: url(fonts/russo-one-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: rm1;
+  src: url(fonts/russo-one-cyrillic-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0400-052F, U+2116;
+}
+@font-face {
+  font-family: rm2;
+  src: url(fonts/oswald-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: rm2;
+  src: url(fonts/oswald-cyrillic-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0400-052F, U+2116;
+}
+@font-face {
+  font-family: rm3;
+  src: url(fonts/pt-mono-latin-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: rm3;
+  src: url(fonts/pt-mono-cyrillic-400-normal.woff2) format("woff2");
+  font-display: swap;
+  unicode-range: U+0400-052F, U+2116;
+}
+.rm {
+  --head: rm0;
+  font:
+    13px/1.35 rm3,
+    monospace;
+  color: #274933;
+}
+.rm[data-font="1"] {
+  --head: rm1;
+}
+.rm[data-font="2"] {
+  --head: rm2;
+}
+.rm[data-font="3"] {
+  --head: rm3;
+}
+.rm button,
+.rm input,
+.rm select,
+.rm textarea {
+  font:
+    13px rm3,
+    monospace;
+}
+.rm header strong,
+.rm h3,
+.rm nav button {
+  font:
+    normal 16px var(--head),
+    sans-serif;
+}
+.rm header strong {
+  font-size: 26px;
+}
+.rm header label {
+  flex: 0 0 198px;
+  color: #ffeccc;
+  font-size: 10px;
+}
+.rm header select {
+  height: 27px;
+}
+.rm section {
+  padding: 9px 14px;
+}
+.rm .paper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(335px, 1fr));
+  gap: 8px 18px;
+}
+.paper h3 {
+  background: #355d4b;
+  color: #fff9dd;
+  padding: 3px 8px;
+  margin: 0;
+}
+.rm .identity,
+.rm .stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.identity > div,
+.stat > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.rm .identity button {
+  width: 102px;
+  height: 135px;
+  padding: 3px;
+  border: 2px solid #587961;
+  transform: rotate(-2deg);
+  box-shadow: 2px 3px 0 #203d2a35;
+}
+.identity img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+.rm .identity label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 12px;
+  min-height: 24px;
+}
+.rm .paper input,
+.rm .paper select {
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #60866f;
+  border-radius: 0;
+  background: #ffffff45;
+  min-width: 0;
+  padding: 2px;
+}
+.identity input {
+  flex: 1;
+}
+.rm .stat:nth-child(odd),
+.rm .identity label:nth-child(odd) {
+  background: #60865a21;
+}
+.rm .potential {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  border-bottom: 1px solid #41674e;
+  align-items: center;
+}
+.rm .potential > div:first-child {
+  text-align: center;
+}
+.rm .potential .rm-num input {
+  width: 42px;
+}
+.rm .potential > div:first-child label {
+  font: 17px var(--head);
+}
+.rm .paper button:not([data-cmd="portrait"]) {
+  background: transparent;
+  color: #244a38;
+  border: none;
+  padding: 3px 5px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rm .paper button:hover:not([data-cmd="portrait"]) {
+  background: #842e20;
+  color: white;
+}
+.rm .paper h3 button:not([data-cmd="portrait"]) {
+  color: white;
+  float: right;
+  padding: 0 5px;
+}
+.kin .stat {
+  margin-top: 5px;
+}
+.kin .stat label:nth-child(2) {
+  flex: 0 0 115px;
+}
+.rm .anatomy {
+  position: relative;
+  width: 360px;
+  height: 425px;
+  margin: auto;
+}
+.rm .anatomy svg {
+  width: 100%;
+  height: 100%;
+}
+.rm .zone {
+  position: absolute;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.rm .zone > div {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  justify-content: center;
+}
+.rm .zone button {
+  height: 18px;
+  border-radius: 0;
+  border: 1px solid #61715c;
+  padding: 0;
+  font:
+    bold 15px/16px rm3,
+    monospace;
+}
+.rm .zone .alt {
+  font-size: 10px;
+  padding: 0 4px;
+}
+.rm .zone .w1 {
+  background: #f4c561;
+}
+.rm .zone .w2 {
+  background: #98331f;
+  color: white;
+}
+.zone0 {
+  left: 142px;
+  top: 284px;
+}
+.zone1 {
+  left: 218px;
+  top: 284px;
+}
+.zone2 {
+  left: 78px;
+  top: 122px;
+}
+.zone3 {
+  left: 282px;
+  top: 122px;
+}
+.zone4 {
+  left: 180px;
+  top: 111px;
+}
+.zone5 {
+  left: 180px;
+  top: 3px;
+}
+.rm .zone4 > div {
+  grid-template-columns: repeat(4, 18px);
+}
+.rm .zone5 > div {
+  grid-template-columns: repeat(5, 18px);
+}
+.rm .rm-grid > div {
+  min-width: 0;
+}
+.rm details p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rm .equipment textarea {
+  height: 110px;
+}
+.rm .equipment label {
+  display: block;
+  margin: 6px 0;
+}
+.rm .equipment input[type="number"] {
+  width: 70px;
+  margin-left: 6px;
+}
+.rm .equipment .rm-row label {
+  flex: auto;
+}
+.rm .equipment select {
+  flex: 1;
+  min-width: 0;
+}
+
+.rm .zone strong {
+  background: #f2eee3;
+  padding: 0 2px;
+}
+.rm .anatomy svg {
+  display: block;
+}
+.rm .zone0 {
+  left: 137px;
+}
+.rm .zone1 {
+  left: 223px;
+}
+
+.rm .zone0 strong { position: relative; right: 16px; }
+.rm .zone1 strong { position: relative; left: 16px; }

@@ -1,3 +1,4 @@
+import { registerEquipment, readDrop } from "./items.mjs";
 import { mount } from "./ui.mjs";
 import { check } from "./roll.mjs";
 import { esc } from "./view.mjs";
@@ -58,6 +59,10 @@ class TakerSheet extends ActorSheet {
     let source = actor.system.record;
     mount(html.find(".rm")[0], source ? JSON.parse(source) : null, actor.name, {
       readonly: !this.isEditable,
+      readDrop,
+      avatar: actor.img,
+      portrait: (current, callback) =>
+        new FilePicker({ type: "image", current, callback }).browse(),
       roll: (...args) => roll(actor, ...args),
       random: async () => (await draw("1d10")).total,
       ask: () =>
@@ -72,7 +77,11 @@ class TakerSheet extends ActorSheet {
         if (source !== actor.system.record) throw Error("Лист уже изменён");
         const next = JSON.stringify(d);
         await actor.update(
-          { name: d.name.trim(), "system.record": next },
+          {
+            name: d.name.trim(),
+            img: d.avatar || actor.img,
+            "system.record": next,
+          },
           { render: false },
         );
         source = next;
@@ -82,6 +91,7 @@ class TakerSheet extends ActorSheet {
   }
 }
 Hooks.once("init", () => {
+  registerEquipment(id);
   CONFIG.Actor.typeLabels.taker = "Добытчик";
   Actors.registerSheet(id, TakerSheet, {
     types: ["taker"],

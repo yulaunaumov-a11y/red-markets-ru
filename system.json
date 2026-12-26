@@ -2,14 +2,77 @@
   "id": "red-markets-ru",
   "title": "Red Markets • Красные рынки",
   "description": "Неофициальная русская система: Добытчики и проверки Прибыли. По игре Caleb Stokes / Hebanon Games.",
-  "version": "0.1.0",
-  "compatibility": { "minimum": "12", "verified": "12.343", "maximum": "12" },
-  "authors": [{ "name": "yulaunaumov-a11y" }],
-  "documentTypes": { "Actor": { "taker": {} } },
+  "version": "0.2.0",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "12.343",
+    "maximum": "12"
+  },
+  "authors": [
+    {
+      "name": "yulaunaumov-a11y"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "taker": {}
+    },
+    "Item": {
+      "gear": {},
+      "vehicle": {},
+      "quality": {}
+    }
+  },
   "esmodules": ["main.mjs"],
-  "styles": ["sheet.css"],
+  "styles": ["sheet.css", "folio.css"],
   "background": "systems/red-markets-ru/loss.svg",
   "url": "https://github.com/yulaunaumov-a11y/red-markets-ru",
   "manifest": "https://raw.githubusercontent.com/yulaunaumov-a11y/red-markets-ru/main/system.json",
-  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.1.0.zip"
+  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.2.0.zip",
+  "packs": [
+    {
+      "name": "gear",
+      "label": "Снаряжение",
+      "type": "Item",
+      "path": "packs/gear",
+      "system": "red-markets-ru",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "vehicles",
+      "label": "Транспорт",
+      "type": "Item",
+      "path": "packs/vehicles",
+      "system": "red-markets-ru",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "takers",
+      "label": "Готовые Добытчики",
+      "type": "Actor",
+      "path": "packs/takers",
+      "system": "red-markets-ru",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "qualities",
+      "label": "Свойства снаряжения",
+      "type": "Item",
+      "path": "packs/qualities",
+      "system": "red-markets-ru",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ]
 }

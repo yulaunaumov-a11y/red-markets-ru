@@ -1,3 +1,4 @@
+import { front, bodyMap } from "./folio.mjs";
 import {
   spots,
   skills,
@@ -40,7 +41,13 @@ export function render(d, page, w) {
           "Снаряжение",
           "Итог",
         ]
-      : ["Досье", "Навыки", "Состояние", "Снаряжение", "Бюджет"];
+      : [
+          "01 · Добытчик",
+          "02 · Состояние и вещи",
+          "Навыки",
+          "История",
+          "Бюджет",
+        ];
   const get = (k) => k.split(".").reduce((a, b) => a?.[b], d);
   const text = (k, l, big = false) =>
     `<label>${l}${big ? `<textarea data-k="${k}">${esc(get(k))}</textarea>` : `<input type="text" data-k="${k}" value="${esc(get(k))}">`}</label>`;
@@ -139,6 +146,7 @@ export function render(d, page, w) {
     (w
       ? `<p>Рюкзак и пайки бесплатны на старте. Покупка по цене содержания, улучшение обычно 1 Б. Комплект добавляет вещи, улучшения выберите отдельно по страницам предметов.</p><details><summary>10 комплектов · с. 213</summary>${grid(kits.map(([n, tip, list], i) => `<article>${btn("+ " + n + " · " + kit(i).reduce((s, g) => s + g.price, 0) + " Б", "kit:" + i)}<p>${tip}</p>${list.split("|").join(", ")}</article>`).join(""))}</details>`
       : "") +
+    "<p>Для полной карточки перетащите предмет из компендия на лист.</p>" +
     row(
       `<select aria-label="Каталог" class="catalog">${catalog.map((g, i) => `<option value="${i}">${g.name} · ${g.price} Б — ${g.note}</option>`).join("")}</select>` +
         btn("+ Взять", "buy") +
@@ -153,11 +161,13 @@ export function render(d, page, w) {
           const choices = menu.length
             ? `<details><summary>Выбор улучшений</summary>${menu.map((n, j) => btn("+ " + n, `mod:${i}:${j}`)).join(" ")}</details>`
             : "";
-          return `<article>${row(text(a + "name", "Предмет " + (g.page ? "· с. " + esc(g.page) : "")) + btn("×", "del:gear:" + i))}${row(num(a + "q", "Заряды") + num(a + "upkeep", "Содержание"))}${text(a + "note", "Эффект и свойства")}${choices}${text(a + "mods", "Улучшения через запятую")}${w ? row(num(a + "price", "Цена") + num(a + "extra", "За улучшения")) : ""}</article>`;
+          return `<article>${row(text(a + "name", "Предмет " + (g.page ? "· с. " + esc(g.page) : "")) + btn("×", "del:gear:" + i))}${row(num(a + "q", "Заряды") + num(a + "upkeep", "Содержание"))}${text(a + "note", "Эффект и свойства", !!g.info)}${g.info ? `<details><summary>Описание, свойства и улучшения</summary><p>${esc(g.info)}</p></details>` : ""}${choices}${text(a + "mods", "Улучшения через запятую")}${w ? row(num(a + "price", "Цена") + num(a + "extra", "За улучшения")) : ""}</article>`;
         })
         .join(""),
     );
   const condition = () =>
+    title("Зоны попаданий · с. 280–283") +
+    bodyMap(d) +
     title("Человечность · с. 310–315") +
     threats
       .map((n, i) =>
@@ -167,22 +177,6 @@ export function render(d, page, w) {
         ),
       )
       .join("") +
-    title("Зоны попаданий · с. 280–283") +
-    grid(
-      [
-        "1–2 Правая нога",
-        "3–4 Левая нога",
-        "5 Правая рука",
-        "6 Левая рука",
-        "7–9 Туловище",
-        "10 Голова",
-      ]
-        .map(
-          (n, i) =>
-            `<article>${n}${row(num(`wounds.${i}.0`, "Оглуш.", 10) + num(`wounds.${i}.1`, "Смерт.", 10))}</article>`,
-        )
-        .join(""),
-    ) +
     text("notes", "Последствия, броня, альтернативные зоны", true);
   const money = () =>
     title(
@@ -235,15 +229,23 @@ export function render(d, page, w) {
           }</div>`,
       ]
     : [
+        () => front(d, { text, num, btn, esc, select }),
+        () =>
+          grid(
+            "<div>" +
+              condition() +
+              "</div><div>" +
+              text("contacts", "Связи · профессия, услуги, долги", true) +
+              num("rations", "Пайки", 10) +
+              gear() +
+              "</div>",
+          ),
+        () => pots() + ranks(),
         () =>
           bio() +
           (spots[d.spot] ? spot(d.spot) : "") +
-          text("detail", "Подробности закалки") +
-          people(),
-        () => pots() + ranks(),
-        condition,
-        gear,
+          text("detail", "Подробности закалки"),
         money,
       ];
-  return `<header><small>RED MARKETS   /   ${w ? "Добытчик · СОЗДАНИЕ 0" + (page + 1) : "ЛИЧНОЕ ДЕЛО"}</small><strong>${esc(d.name) || "Добытчик"}</strong>${w ? btn("Отмена", "cancel") : btn("＋ Создать", "wizard") + btn("◆ Проверка", "roll:free")}</header><nav>${tabs.map((x, i) => btn(x, "tab:" + i, i === page)).join("")}</nav><aside>${w ? `Осталось  /  потенциал ${t.potential}  ·  навыки ${t.skills}  ·  баунти ${t.cash}` : row(num("will", "Воля / " + d.p[5], d.p[5]) + num("refresh", "Пополнения / " + t.refresh, t.refresh) + num("rations", "Пайки", 10))}</aside><section>${body[page]()}</section><footer>${w ? (page ? btn("← Назад", "tab:" + (page - 1)) : "") + btn(page === 6 ? "Создать Добытчика" : "Далее →", page === 6 ? "finish" : "tab:" + (page + 1), true) : "<small>Добытчик / с. 485–486 · правки сохраняйте перед закрытием</small>" + btn("Сохранить", "save", true)}</footer>`;
+  return `<header><small>RED MARKETS   /   ${w ? "Добытчик · СОЗДАНИЕ 0" + (page + 1) : "ЛИЧНОЕ ДЕЛО"}</small><strong>${esc(d.name) || "Добытчик"}</strong>${w ? btn("Отмена", "cancel") : btn("＋ Создать", "wizard") + btn("◆ Проверка", "roll:free")}${w ? "" : select("font", "Шрифт", ["Rubik Dirt + PT Mono", "Russo One", "Oswald", "PT Mono"])}</header><nav>${tabs.map((x, i) => btn(x, "tab:" + i, i === page)).join("")}</nav><aside>${w ? `Осталось  /  потенциал ${t.potential}  ·  навыки ${t.skills}  ·  баунти ${t.cash}` : row(num("will", "Воля / " + d.p[5], d.p[5]) + num("refresh", "Пополнения / " + t.refresh, t.refresh))}</aside><section>${body[page]()}</section><footer>${w ? (page ? btn("← Назад", "tab:" + (page - 1)) : "") + btn(page === 6 ? "Создать Добытчика" : "Далее →", page === 6 ? "finish" : "tab:" + (page + 1), true) : "<small>Бланк / с. 183 · правки сохраняйте перед закрытием</small>" + btn("Сохранить", "save", true)}</footer>`;
 }

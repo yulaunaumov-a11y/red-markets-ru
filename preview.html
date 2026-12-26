@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="ru">
   <meta charset="utf-8" /><title>Проверка интерфейса</title
-  ><link rel="stylesheet" href="sheet.css" />
+  ><link rel="stylesheet" href="sheet.css" /><link
+    rel="stylesheet"
+    href="folio.css"
+  />
   <div style="height: 720px; width: 850px; margin: auto">
     <div class="rm"></div>
   </div>
@@ -14,5 +17,7 @@
       random: async () => 1,
       warn: alert,
     });
+    if (location.hash === "#health")
+      document.querySelector('[data-cmd="tab:1"]').click();
   </script>
 </html>

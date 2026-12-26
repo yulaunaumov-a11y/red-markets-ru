@@ -1,1 +1,50 @@
-{ "Actor": { "types": ["taker"], "taker": { "record": "" } } }
+{
+  "Actor": {
+    "types": ["taker"],
+    "taker": {
+      "record": ""
+    }
+  },
+  "Item": {
+    "types": ["gear", "vehicle", "quality"],
+    "gear": {
+      "page": 0,
+      "description": "",
+      "effect": "",
+      "traits": "",
+      "upgrades": "",
+      "price": 0,
+      "upkeep": 0,
+      "q": 0,
+      "fuel": 0,
+      "haul": 0,
+      "mods": ""
+    },
+    "vehicle": {
+      "page": 0,
+      "description": "",
+      "effect": "",
+      "traits": "",
+      "upgrades": "",
+      "price": 0,
+      "upkeep": 0,
+      "q": 0,
+      "fuel": 0,
+      "haul": 0,
+      "mods": ""
+    },
+    "quality": {
+      "page": 0,
+      "description": "",
+      "effect": "",
+      "traits": "",
+      "upgrades": "",
+      "price": 0,
+      "upkeep": 0,
+      "q": 0,
+      "fuel": 0,
+      "haul": 0,
+      "mods": ""
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { mark } from "./folio.mjs";
 import { fresh, stats, errors, skills } from "./rules.mjs";
 import { extras } from "./upgrades.mjs";
 import { catalog } from "./gear.mjs";
@@ -9,8 +10,11 @@ export function mount(root, record, name, api) {
     prior,
     busy = false;
   d.name = name;
+  d.avatar = api.avatar ?? d.avatar ?? "";
+  d.font ??= 0;
   function paint(keep = false) {
     const top = keep ? root.querySelector("section")?.scrollTop : 0;
+    root.dataset.font = d.font;
     root.innerHTML = render(d, page, w);
     root.querySelector("section").scrollTop = top || 0;
     if (api.readonly)
@@ -70,6 +74,51 @@ export function mount(root, record, name, api) {
         `Осталось / потенциал ${t.potential} · навыки ${t.skills} · баунти ${t.cash}`;
     }
   }
+  root.ondragover = (e) => e.preventDefault();
+  root.ondrop = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (busy || api.readonly || !api.readDrop) return;
+    busy = true;
+    try {
+      const item = await api.readDrop(e);
+      if (!item) return;
+      if (!["gear", "vehicle"].includes(item.type))
+        return api.warn("Свойство добавляется в карточку предмета");
+      if (w && item.type === "vehicle")
+        return api.warn("Транспорт нельзя купить при создании");
+      const s = item.system;
+      d.gear.push({
+        name: item.name,
+        price: Number(s.price),
+        upkeep: Number(s.upkeep),
+        extra: 0,
+        note: s.effect,
+        mods: s.mods,
+        q: Number(s.q),
+        page: s.page,
+        info: [
+          s.description,
+          s.traits,
+          s.upgrades,
+          item.type === "vehicle"
+            ? `Груз: ${s.haul} · За заряд: ${s.fuel} Б`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      });
+      page = w ? 5 : 1;
+      paint();
+      root.querySelector("section").scrollTop =
+        root.querySelector("section").scrollHeight;
+    } catch (err) {
+      console.error(err);
+      api.warn("Не удалось перенести предмет");
+    } finally {
+      busy = false;
+    }
+  };
   root.oninput = field;
   root.onchange = (e) => {
     field(e);
@@ -78,7 +127,7 @@ export function mount(root, record, name, api) {
         +e.target.min,
         Math.min(+e.target.max, Math.trunc(+e.target.value)),
       );
-    if (e.target.dataset.k === "campaign") paint(true);
+    if (["font", "campaign", "p.0"].includes(e.target.dataset.k)) paint(true);
   };
   root.onclick = async (e) => {
     const button = e.target.closest("button[data-cmd]");
@@ -96,6 +145,8 @@ export function mount(root, record, name, api) {
         prior = d;
         d = fresh();
         d.name = prior.name;
+        d.avatar = prior.avatar;
+        d.font = prior.font;
         w = true;
         page = 0;
       }
@@ -103,6 +154,16 @@ export function mount(root, record, name, api) {
         d = prior;
         w = false;
         page = 0;
+      }
+      if (cmd === "portrait")
+        return api.portrait?.(d.avatar, (path) => {
+          d.avatar = path;
+          paint(true);
+        });
+      if (cmd === "hit") mark(d, +key, +index);
+      if (cmd === "alt") {
+        d.alt ??= {};
+        d.alt[key] = !d.alt[key];
       }
       if (cmd === "spot") d.spot = +key;
       if (cmd === "random") d.spot = (await api.random()) - 1;
@@ -165,7 +226,12 @@ export function mount(root, record, name, api) {
           if ([4, 7].includes(d.spot)) d.human[d.crack] = 5;
           if (d.spot === 9) d.human.fill(5);
         }
-        await api.save(d);
+        root.inert = true;
+        try {
+          await api.save(d);
+        } finally {
+          root.inert = false;
+        }
         record = d;
         if (w) page = 0;
         w = false;
