@@ -42,7 +42,7 @@ export function bodyMap(d) {
 }
 export function front(d, { text, num, btn, esc, select }) {
   const group = (j) =>
-    `<div class="potential"><div title="${potentials[j]}">${num("p." + j, potentials[j].split(" ")[0], 5, 1)}${j === 0 ? `<small>Груз: ${d.p[0]}</small>` : ""}</div><div>${skills.map(([a, name, help], i) => (a === j ? `<div class="stat" title="${help}">${btn(name, "roll:s:" + i)}${num("s." + i, "", 5)}</div>${d.specs.map((sp, k) => (sp.base === i ? `<div class="stat sub">${btn("↳ " + esc(sp.name), "roll:specs:" + k)}${num("specs." + k + ".rank", "", 5, 1)}</div>` : "")).join("")}` : "")).join("")}${j === 3 ? d.profs.map((pr, k) => `<div class="stat">${btn("Проф. " + esc(pr.name), "roll:profs:" + k)}${num("profs." + k + ".rank", "", 5, 1)}</div>`).join("") : ""}${j === 5 ? "Воля · запас удачи" : ""}</div></div>`;
+    `<div class="potential"><div title="${potentials[j]}">${btn(potentials[j].split(" ")[0], "potential:" + j)}${num("p." + j, "", 5, 1)}${j === 0 ? `<small>Груз: ${d.p[0]}</small>` : ""}</div><div>${skills.map(([a, name, help], i) => (a === j ? `<div class="stat" title="${help}">${btn(name, "roll:s:" + i)}${num("s." + i, "", 5)}</div>${d.specs.map((sp, k) => (sp.base === i ? `<div class="stat sub">${btn("↳ " + esc(sp.name), "roll:specs:" + k)}${num("specs." + k + ".rank", "", 5, 1)}</div>` : "")).join("")}` : "")).join("")}${j === 3 ? d.profs.map((pr, k) => `<div class="stat">${btn("Проф. " + esc(pr.name), "roll:profs:" + k)}${num("profs." + k + ".rank", "", 5, 1)}</div>`).join("") : ""}${j === 5 ? "Воля · запас удачи" : ""}</div></div>`;
   return `<div class="paper"><div class="identity"><button type="button" data-cmd="portrait" title="Выбрать портрет">${d.avatar ? `<img src="${esc(d.avatar)}" alt="Портрет">` : "＋ ФОТО"}</button><div>${text("name", "Добытчик")}${text("team", "Команда")}${text("weak", "Слабость")}${text("soft", "Привязанность")}<label>Закалка <strong>${esc(spots[d.spot]?.[0] ?? "Не выбрана")}</strong></label></div></div><div class="kin"><h3>Иждивенцы ${btn("+", "add:deps")}</h3>${d.deps.map((_, i) => `<div class="stat">${text("deps." + i, "")}${select("relations." + i, "", ["В порядке", "Нужда", "Напряжение", "Разрыв"])}${btn("×", "del:deps:" + i)}</div>`).join("")}</div>${[
     [0, 1, 2],
     [3, 4, 5],
@@ -53,5 +53,5 @@ export function front(d, { text, num, btn, esc, select }) {
     )
     .join(
       "",
-    )}</div><p>Нажмите название навыка для проверки. Развитие: потенциал — 10 Б, навык — цена нового ранга.</p>`;
+    )}</div><p>Кубик у потенциала — Подъём, без навыка (с. 177). Развитие: потенциал — 10 Б, навык — цена нового ранга.</p>`;
 }

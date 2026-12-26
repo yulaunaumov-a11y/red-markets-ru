@@ -1,0 +1,13 @@
+{
+  "TYPES": {
+    "Actor": {
+      "taker": "Taker",
+      "contract": "Контракт"
+    },
+    "Item": {
+      "gear": "Снаряжение",
+      "vehicle": "Транспорт",
+      "quality": "Свойство"
+    }
+  }
+}

@@ -19,7 +19,7 @@ export const esc = (x) =>
 export const kit = (i) =>
   kits[i][2].split("|").map((n) => ({ ...catalog.find((g) => g.name === n) }));
 export const btn = (label, action, on = false) =>
-  `<button type="button" data-cmd="${action}" class="${on ? "on" : ""}">${label}</button>`;
+  `<button type="button" data-cmd="${action}" class="${on ? "on" : ""}">${/^(roll:|use:|potential:|initiative|random)/.test(action) ? '<span aria-hidden="true" class="die">⚄</span> ' : ""}${label}</button>`;
 const grid = (s) => `<div class="rm-grid">${s}</div>`,
   row = (s) => `<div class="rm-row">${s}</div>`;
 const threats = ["Отчуждение", "Стресс", "Травма"];
@@ -41,13 +41,7 @@ export function render(d, page, w) {
           "Снаряжение",
           "Итог",
         ]
-      : [
-          "01 · Добытчик",
-          "02 · Состояние и вещи",
-          "Навыки",
-          "История",
-          "Бюджет",
-        ];
+      : ["01 · Добытчик", "02 · Состояние и вещи", "03 · Бюджет"];
   const get = (k) => k.split(".").reduce((a, b) => a?.[b], d);
   const text = (k, l, big = false) =>
     `<label>${l}${big ? `<textarea data-k="${k}">${esc(get(k))}</textarea>` : `<input type="text" data-k="${k}" value="${esc(get(k))}">`}</label>`;
@@ -88,7 +82,7 @@ export function render(d, page, w) {
               "Напряжение",
               "Разрыв",
             ]) +
-            (!w ? btn("×", "del:deps:" + i) : ""),
+            (!w || d.deps.length > d.p[4] ? btn("×", "del:deps:" + i) : ""),
         ),
       )
       .join("") +
@@ -106,10 +100,11 @@ export function render(d, page, w) {
         .slice(0, 5)
         .map(
           (p, j) =>
-            `<article><strong>${p} / ${d.p[j]}</strong>${skills.map(([a, n, tip], i) => (a === j ? row(`<span>${n}<small>${tip}</small></span>` + num("s." + i, "", 5) + (!w ? btn("◆", "roll:s:" + i) : "")) : "")).join("")}</article>`,
+            `<article><strong>${p} / ${d.p[j]}</strong>${skills.map(([a, n, tip], i) => (a === j ? row(`<span>${n}<small>${tip}</small></span>` + num("s." + i, "", 5) + (!w ? btn("Бросок", "roll:s:" + i) : "")) : "")).join("")}</article>`,
         )
         .join(""),
-    ) +
+    ) + extensions();
+  const extensions = () =>
     title("Профессии и специализации · с. 199, 203") +
     "<p>Профессия ограничена INT, ранг стоит номер профессии. Специализация открывает особый инструмент; ранг не выше навыка, не складывается с ним.</p>" +
     ["profs", "specs"]
@@ -131,7 +126,7 @@ export function render(d, page, w) {
                     k === "profs" ? `Профессия ×${i + 1}` : "Специализация",
                   ) +
                   num(a + "rank", "Ранг", 5, 1) +
-                  (!w ? btn("◆", `roll:${k}:${i}`) : "") +
+                  (!w ? btn("Бросок", `roll:${k}:${i}`) : "") +
                   btn("×", `del:${k}:${i}`),
               );
             })
@@ -161,7 +156,19 @@ export function render(d, page, w) {
           const choices = menu.length
             ? `<details><summary>Выбор улучшений</summary>${menu.map((n, j) => btn("+ " + n, `mod:${i}:${j}`)).join(" ")}</details>`
             : "";
-          return `<article>${row(text(a + "name", "Предмет " + (g.page ? "· с. " + esc(g.page) : "")) + btn("×", "del:gear:" + i))}${row(num(a + "q", "Заряды") + num(a + "upkeep", "Содержание"))}${text(a + "note", "Эффект и свойства", !!g.info)}${g.info ? `<details><summary>Описание, свойства и улучшения</summary><p>${esc(g.info)}</p></details>` : ""}${choices}${text(a + "mods", "Улучшения через запятую")}${w ? row(num(a + "price", "Цена") + num(a + "extra", "За улучшения")) : ""}</article>`;
+          const use = w
+            ? ""
+            : row(
+                `<select aria-label="Навык для предмета" data-use="${i}"><option value="">Выберите навык</option>${[...skills.map((s) => s[1]), ...d.profs.map((p) => "Проф. " + p.name), ...d.specs.map((p) => "Спец. " + p.name)].map((s, k) => `<option value="${k}">${esc(s)}</option>`).join("")}</select>` +
+                  btn("Бросок", "use:" + i),
+              );
+          const ix = catalog.findIndex((v) => v.name === g.name);
+          const img =
+            g.img ||
+            (ix >= 0
+              ? "systems/red-markets-ru/art/gear-" + (ix + 1) + ".webp"
+              : "");
+          return `<article>${img ? `<img class="thumb" src="${esc(img)}" alt="">` : ""}${row(text(a + "name", "Предмет " + (g.page ? "· с. " + esc(g.page) : "")) + btn("×", "del:gear:" + i))}${row(num(a + "q", "Заряды") + num(a + "upkeep", "Содержание"))}${use}${text(a + "note", "Эффект и свойства", !!g.info)}${g.info ? `<details><summary>Описание, свойства и улучшения</summary><p>${esc(g.info)}</p></details>` : ""}${choices}${text(a + "mods", "Улучшения через запятую")}${w ? row(num(a + "price", "Цена") + num(a + "extra", "За улучшения")) : ""}</article>`;
         })
         .join(""),
     );
@@ -169,6 +176,7 @@ export function render(d, page, w) {
     title("Зоны попаданий · с. 280–283") +
     bodyMap(d) +
     title("Человечность · с. 310–315") +
+    btn("Самоконтроль", "roll:s:7") +
     threats
       .map((n, i) =>
         row(
@@ -199,6 +207,7 @@ export function render(d, page, w) {
         num("income", "Ожидаемый доход") +
         num("bank", "Банк баунти"),
     ) +
+    select("campaign", "Формат", ["Разовая игра", "Кампания"]) +
     home();
   const body = w
     ? [
@@ -229,7 +238,20 @@ export function render(d, page, w) {
           }</div>`,
       ]
     : [
-        () => front(d, { text, num, btn, esc, select }),
+        () =>
+          front(d, { text, num, btn, esc, select }) +
+          "<details><summary>Профессии и специализации</summary>" +
+          extensions() +
+          "</details><details><summary>Досье и закалка</summary>" +
+          text("story", "До Краха", true) +
+          select(
+            "spot",
+            "Закалка",
+            spots.map((x) => x[0]),
+          ) +
+          (spots[d.spot] ? spot(d.spot) : "") +
+          text("detail", "Подробности закалки") +
+          "</details>",
         () =>
           grid(
             "<div>" +
@@ -240,12 +262,7 @@ export function render(d, page, w) {
               gear() +
               "</div>",
           ),
-        () => pots() + ranks(),
-        () =>
-          bio() +
-          (spots[d.spot] ? spot(d.spot) : "") +
-          text("detail", "Подробности закалки"),
-        money,
+        () => '<div class="budget">' + money() + "</div>",
       ];
-  return `<header><small>RED MARKETS   /   ${w ? "Добытчик · СОЗДАНИЕ 0" + (page + 1) : "ЛИЧНОЕ ДЕЛО"}</small><strong>${esc(d.name) || "Добытчик"}</strong>${w ? btn("Отмена", "cancel") : btn("＋ Создать", "wizard") + btn("◆ Проверка", "roll:free")}${w ? "" : select("font", "Шрифт", ["Rubik Dirt + PT Mono", "Russo One", "Oswald", "PT Mono"])}</header><nav>${tabs.map((x, i) => btn(x, "tab:" + i, i === page)).join("")}</nav><aside>${w ? `Осталось  /  потенциал ${t.potential}  ·  навыки ${t.skills}  ·  баунти ${t.cash}` : row(num("will", "Воля / " + d.p[5], d.p[5]) + num("refresh", "Пополнения / " + t.refresh, t.refresh))}</aside><section>${body[page]()}</section><footer>${w ? (page ? btn("← Назад", "tab:" + (page - 1)) : "") + btn(page === 6 ? "Создать Добытчика" : "Далее →", page === 6 ? "finish" : "tab:" + (page + 1), true) : "<small>Бланк / с. 183 · правки сохраняйте перед закрытием</small>" + btn("Сохранить", "save", true)}</footer>`;
+  return `<header><small>RED MARKETS   /   ${w ? "Добытчик · СОЗДАНИЕ 0" + (page + 1) : "ЛИЧНОЕ ДЕЛО"}</small><strong>${esc(d.name) || "Добытчик"}</strong>${w ? btn("Отмена", "cancel") : btn("＋ Создать", "wizard") + btn("Проверка", "roll:free")}${w ? "" : btn("Инициатива", "initiative")}</header><nav>${tabs.map((x, i) => btn(x, "tab:" + i, i === page)).join("")}</nav><aside>${w ? `Осталось  /  потенциал ${t.potential}  ·  навыки ${t.skills}  ·  баунти ${t.cash}` : row(num("will", "Воля / " + d.p[5], d.p[5]) + num("refresh", "Пополнения / " + t.refresh, t.refresh))}</aside><section>${body[page]()}</section><footer>${w ? (page ? btn("← Назад", "tab:" + (page - 1)) : "") + btn(page === 6 ? "Создать Добытчика" : "Далее →", page === 6 ? "finish" : "tab:" + (page + 1), true) : "<small>Бланк / с. 183 · правки сохраняйте перед закрытием</small>" + btn("Сохранить", "save", true)}</footer>`;
 }

@@ -1,3 +1,4 @@
+import { ContractSheet } from "./contract.mjs";
 import { registerEquipment, readDrop } from "./items.mjs";
 import { mount } from "./ui.mjs";
 import { check } from "./roll.mjs";
@@ -64,6 +65,36 @@ class TakerSheet extends ActorSheet {
       portrait: (current, callback) =>
         new FilePicker({ type: "image", current, callback }).browse(),
       roll: (...args) => roll(actor, ...args),
+      single: async (label, value, initiative) => {
+        const result = await draw(
+          "1d10[Чёрный]" + (initiative ? " + " + Number(value) : ""),
+        );
+        const b = result.dice[0].total;
+        const text = initiative
+          ? `${b} + SPD ${value} = ${result.total}`
+          : `Подъём · без навыка: ${b} ${b <= value ? "≤" : ">"} ${value} — ${b <= value ? "Успех" : "Провал"}`;
+        await ChatMessage.create(
+          {
+            speaker: ChatMessage.getSpeaker({ actor }),
+            content: `<div class="rm-card">${label} · ${text}</div>`,
+            rolls: [result],
+          },
+          { rollMode: game.settings.get("core", "rollMode") },
+        );
+        if (initiative && game.combat) {
+          const matches = game.combat.combatants.filter((c) =>
+            actor.isToken
+              ? c.tokenId === actor.token.id
+              : c.actorId === actor.id,
+          );
+          if (matches.length === 1)
+            await game.combat.setInitiative(matches[0].id, result.total);
+          else
+            ui.notifications.info(
+              "Инициатива в чате: нужен один участник боя с этим актёром.",
+            );
+        }
+      },
       random: async () => (await draw("1d10")).total,
       ask: () =>
         Dialog.confirm({
@@ -92,7 +123,13 @@ class TakerSheet extends ActorSheet {
 }
 Hooks.once("init", () => {
   registerEquipment(id);
-  CONFIG.Actor.typeLabels.taker = "Добытчик";
+  CONFIG.Actor.typeLabels.contract = "TYPES.Actor.contract";
+  Actors.registerSheet(id, ContractSheet, {
+    types: ["contract"],
+    makeDefault: true,
+    label: "Red Markets · Контракт",
+  });
+  CONFIG.Actor.typeLabels.taker = "TYPES.Actor.taker";
   Actors.registerSheet(id, TakerSheet, {
     types: ["taker"],
     makeDefault: true,

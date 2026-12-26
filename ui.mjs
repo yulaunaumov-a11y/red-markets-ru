@@ -11,11 +11,15 @@ export function mount(root, record, name, api) {
     busy = false;
   d.name = name;
   d.avatar = api.avatar ?? d.avatar ?? "";
-  d.font ??= 0;
   function paint(keep = false) {
     const top = keep ? root.querySelector("section")?.scrollTop : 0;
-    root.dataset.font = d.font;
+    const opened = keep
+      ? [...root.querySelectorAll("details")].map((e) => e.open)
+      : [];
     root.innerHTML = render(d, page, w);
+    root
+      .querySelectorAll("details")
+      .forEach((el, i) => (el.open = !!opened[i]));
     root.querySelector("section").scrollTop = top || 0;
     if (api.readonly)
       root
@@ -45,8 +49,8 @@ export function mount(root, record, name, api) {
           : el.value;
     if (w && k === "p.4") {
       while (d.deps.length < d.p[4]) d.deps.push("");
-      d.deps.length = d.p[4];
-      d.relations = d.relations.slice(0, d.p[4]);
+      while (d.deps.length > d.p[4] && !d.deps.at(-1)?.trim()) d.deps.pop();
+      d.relations = d.relations.slice(0, d.deps.length);
     }
     if (k.startsWith("human.")) {
       const bar = el.closest(".rm-row").querySelector("progress");
@@ -90,6 +94,7 @@ export function mount(root, record, name, api) {
       const s = item.system;
       d.gear.push({
         name: item.name,
+        img: item.img,
         price: Number(s.price),
         upkeep: Number(s.upkeep),
         extra: 0,
@@ -127,7 +132,8 @@ export function mount(root, record, name, api) {
         +e.target.min,
         Math.min(+e.target.max, Math.trunc(+e.target.value)),
       );
-    if (["font", "campaign", "p.0"].includes(e.target.dataset.k)) paint(true);
+    if (["spot", "campaign", "p.0", "p.2", "p.5"].includes(e.target.dataset.k))
+      paint(true);
   };
   root.onclick = async (e) => {
     const button = e.target.closest("button[data-cmd]");
@@ -146,7 +152,6 @@ export function mount(root, record, name, api) {
         d = fresh();
         d.name = prior.name;
         d.avatar = prior.avatar;
-        d.font = prior.font;
         w = true;
         page = 0;
       }
@@ -199,6 +204,32 @@ export function mount(root, record, name, api) {
       }
       if (cmd === "buy")
         d.gear.push({ ...catalog[+root.querySelector(".catalog").value] });
+      if (cmd === "use") {
+        const el = root.querySelector(`[data-use="${key}"]`);
+        if (!el.value) return api.warn("Выберите навык");
+        const n = Number(el.value);
+        const label =
+          d.gear[key].name + " · " + el.selectedOptions[0].textContent;
+        if (n < skills.length)
+          return await api.roll(
+            label,
+            d.s[n],
+            d.p[skills[n][0]],
+            n === 15 && d.spot === 6,
+          );
+        return await api.roll(
+          label,
+          [...d.profs, ...d.specs][n - skills.length].rank,
+        );
+      }
+      if (cmd === "initiative")
+        return await api.single("Инициатива", d.p[1], true);
+      if (cmd === "potential")
+        return await api.single(
+          ["STR", "SPD", "ADP", "INT", "CHA", "WIL"][+key],
+          d.p[key],
+          false,
+        );
       if (cmd === "roll") {
         const i = +index;
         if (key === "free") return await api.roll("Проверка", 0);

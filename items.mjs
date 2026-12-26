@@ -41,7 +41,7 @@ export class EquipmentSheet extends ItemSheet {
     const area = (key, label) =>
       `<label>${label}<textarea name="system.${key}">${esc(s[key])}</textarea></label>`;
     const picker = `<div class="rm-row"><select aria-label="Свойство">${this.qualities.map((q, i) => `<option value="${i}">${esc(q.name)}</option>`).join("")}</select><button type="button" class="attach">＋ Свойство</button></div><small>Выберите свойство или перетащите его сюда. Текст можно изменить перед сохранением.</small>`;
-    root.innerHTML = `<header><small>RED MARKETS / ${labels[type]}</small><strong>${esc(name)}</strong></header><section class="equipment"><label>Название<input name="name" required value="${esc(name)}"></label><div class="rm-row">${num("page", "Страница")}${type === "quality" ? "" : num("price", type === "gear" ? "Цена на старте" : "Цена") + num("upkeep", "Содержание") + num("q", "Заряды")}${type === "vehicle" ? num("haul", "Груз") + num("fuel", "Б за заряд") : ""}</div>${area("description", "Описание")}${area("effect", "Эффект")}${type === "quality" ? "" : (this.isEditable ? picker : "") + area("traits", "Свойства") + area("upgrades", "Возможные улучшения") + area("mods", "Установленные улучшения")}</section>${this.isEditable ? '<footer><button class="on" type="submit">Сохранить</button></footer>' : ""}`;
+    root.innerHTML = `<header><small>RED MARKETS / ${labels[type]}</small><strong>${esc(name)}</strong></header><section class="equipment">${type === "quality" ? "" : `<img class="item-art" data-edit="img" src="${esc(this.item.img || "icons/svg/item-bag.svg")}" alt="${esc(name)}">`}<label>Название<input name="name" required value="${esc(name)}"></label><div class="rm-row">${num("page", "Страница")}${type === "quality" ? "" : num("price", type === "gear" ? "Цена на старте" : "Цена") + num("upkeep", "Содержание") + num("q", "Заряды")}${type === "vehicle" ? num("haul", "Груз") + num("fuel", "Б за заряд") : ""}</div>${area("description", "Описание")}${area("effect", "Эффект")}${type === "quality" ? "" : (this.isEditable ? picker : "") + area("traits", "Свойства") + area("upgrades", "Возможные улучшения") + area("mods", "Установленные улучшения")}</section>${this.isEditable ? '<footer><button class="on" type="submit">Сохранить</button></footer>' : ""}`;
     super.activateListeners(html);
     if (!this.isEditable) {
       root
@@ -79,7 +79,8 @@ export class EquipmentSheet extends ItemSheet {
   }
 }
 export function registerEquipment(id) {
-  Object.assign(CONFIG.Item.typeLabels, labels);
+  for (const k of Object.keys(labels))
+    CONFIG.Item.typeLabels[k] = "TYPES.Item." + k;
   Items.registerSheet(id, EquipmentSheet, {
     types: Object.keys(labels),
     makeDefault: true,

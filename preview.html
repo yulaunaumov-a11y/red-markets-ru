@@ -5,19 +5,33 @@
     rel="stylesheet"
     href="folio.css"
   />
+  <link rel="stylesheet" href="loss.css" />
   <div style="height: 720px; width: 850px; margin: auto">
     <div class="rm"></div>
   </div>
   <script type="module">
     import { mount } from "./ui.mjs";
-    mount(document.querySelector(".rm"), null, "Добытчик", {
-      save: async (d) => (document.title = d.name),
-      roll: async (label) => (document.title = label),
-      ask: async () => true,
-      random: async () => 1,
-      warn: alert,
-    });
+    if (location.hash === "#contract") {
+      globalThis.ActorSheet = class {};
+      const { mountContract } = await import("./contract.mjs");
+      mountContract(document.querySelector(".rm"), {
+        name: "Доставка в карантинную зону",
+        actors: [],
+        gm: true,
+        readonly: true,
+      });
+    } else
+      mount(document.querySelector(".rm"), null, "Добытчик", {
+        single: async (label) => (document.title = label),
+        save: async (d) => (document.title = d.name),
+        roll: async (label) => (document.title = label),
+        ask: async () => true,
+        random: async () => 1,
+        warn: alert,
+      });
     if (location.hash === "#health")
       document.querySelector('[data-cmd="tab:1"]').click();
+    if (location.hash === "#budget")
+      document.querySelector('[data-cmd="tab:2"]').click();
   </script>
 </html>

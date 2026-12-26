@@ -1,0 +1,426 @@
+/* Кабинет диспетчера · потёртый металл и фосфорный экран */
+.rm {
+  --ink: #d7dfbd;
+  --glow: #c4ed9a;
+  --amber: #f6bd65;
+  --edge: #727455;
+  --dark: #151e1c;
+  --rust: #933c26;
+  background: #121b1b;
+  color: var(--ink);
+  border: 3px ridge #615c47;
+  box-shadow: inset 0 0 22px #000;
+  isolation: isolate;
+  color-scheme: dark;
+}
+.rm header {
+  background:
+    linear-gradient(90deg, #09110ff2 0%, #13191140 61%, #0d1414a9),
+    url(art/fire.webp) center 52% / cover;
+  color: #ffdfa0;
+  border-bottom: 3px double #c8934e;
+  min-height: 84px;
+  gap: 6px;
+  padding: 8px 15px;
+}
+.rm header small {
+  font: 12px rm3;
+  letter-spacing: 2px;
+}
+.rm header strong {
+  font: 26px/1.1 rm0;
+  color: #ffdfa0;
+  text-shadow: 1px 2px 3px #000;
+}
+.rm header small:before,
+.rm footer:before {
+  content: "";
+  display: inline-block;
+  width: 42px;
+  height: 10px;
+  background: repeating-linear-gradient(
+    120deg,
+    #d9a24b 0 5px,
+    #302f25 5px 10px
+  );
+  margin-right: 9px;
+}
+.rm nav,
+.rm aside,
+.rm footer {
+  background: linear-gradient(#2c3530, #17211f);
+  border-bottom: 1px solid #666045;
+  color: #d9ceaa;
+}
+.rm aside,
+.rm footer {
+  padding: 4px 12px;
+}
+.rm aside .rm-row {
+  margin: 0;
+}
+.rm aside label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rm footer {
+  border-top: 2px ridge #807453;
+}
+.rm section {
+  background:
+    linear-gradient(95deg, #071615ec, #14221fa3),
+    url(art/loss.webp) center/cover;
+  scrollbar-color: #ad743d #142321;
+}
+.rm article,
+.rm .ledger,
+.rm .identity,
+.rm .kin,
+.rm details,
+.rm .budget,
+.rm section > .rm-grid > div:not(.rm-row) {
+  padding: 9px;
+  border: 1px solid #78785a;
+  border-left: 3px solid #968554;
+  border-radius: 2px;
+  background: repeating-linear-gradient(#16231fed 0 2px, #172621ee 2px 4px);
+  box-shadow:
+    inset 0 0 13px #05090788,
+    0 2px 3px #050a08a6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.rm section > .rm-grid > div:not(.rm-row) {
+  padding: 6px;
+}
+.rm .kin {
+  background:
+    linear-gradient(115deg, #16231ff5, #15221ca6),
+    url(art/blood.webp) right bottom/135px no-repeat;
+}
+.rm details {
+  margin: 6px 0;
+  padding: 5px 10px;
+}
+.rm summary,
+.rm .plus,
+.rm .die,
+.rm .paper .potential button[data-cmd^="potential"] {
+  color: var(--glow);
+}
+.rm summary {
+  padding: 3px;
+}
+.rm .minus {
+  color: #ffa689;
+}
+.rm label,
+.rm span small,
+.rm small {
+  color: #c6c6a9;
+  font-weight: 400;
+}
+.rm h3,
+.rm .paper h3 {
+  font: 17px rm0;
+  letter-spacing: 0.3px;
+  background: linear-gradient(90deg, #57452b, #263327);
+  border-bottom: 1px solid #917547;
+  color: #ffd082;
+  margin: 3px 0 7px;
+  padding: 4px 7px;
+}
+.rm .ledger h3 {
+  margin: 0 0 4px;
+}
+.rm .potential {
+  border-color: #58694b;
+  grid-template-columns: 78px 1fr;
+}
+.rm .stat:nth-child(odd),
+.rm .identity label:nth-child(odd) {
+  background: #89ba7612;
+}
+.rm input:not([type="checkbox"]),
+.rm select,
+.rm textarea,
+.rm .paper input,
+.rm .paper select {
+  background: #0b1715da;
+  color: #d8f6ac;
+  border: 1px solid #586846;
+  border-bottom-color: #94a275;
+  border-radius: 1px;
+  box-shadow: inset 1px 2px 4px #0009;
+  min-width: 0;
+}
+.rm input:focus,
+.rm textarea:focus,
+.rm select:focus {
+  outline: 1px solid var(--amber);
+}
+.rm select option {
+  background: #14211e;
+  color: #dbedbc;
+}
+.rm input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  vertical-align: middle;
+  accent-color: #c79a4d;
+}
+.rm .identity label {
+  margin-bottom: 3px;
+}
+.rm .identity button {
+  background: #172420;
+  border: 2px dashed #9a916d;
+  color: var(--amber);
+  width: 98px;
+}
+.rm button {
+  background: linear-gradient(#485043, #283429);
+  border: 1px solid #868469;
+  border-bottom: 2px solid #090e0b;
+  color: #f2e7c2;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px #070d0988;
+}
+.rm header button,
+.rm button.on,
+.rm button:hover {
+  background: linear-gradient(#a3482e, #772816);
+  border-color: #c27d50;
+  color: #fff4d8;
+}
+.rm .paper button:not([data-cmd="portrait"]) {
+  color: #dbe5bc;
+  box-shadow: none;
+  padding: 2px 4px;
+}
+.rm .paper button .die,
+.rm .die {
+  font:
+    17px/1 "Segoe UI Symbol",
+    sans-serif;
+  color: #f7bb5c;
+  vertical-align: middle;
+}
+.rm .stat {
+  min-height: 25px;
+}
+.rm .zone strong {
+  background: #17241e;
+  color: #f6c575;
+}
+.rm .zone .wound {
+  background: #27352c;
+  border: 1px solid #97a587;
+}
+.rm .zone .w1 {
+  background: #ffc05d;
+  color: #181d15;
+}
+.rm .zone .w2 {
+  background: #a73923;
+  color: #fff;
+}
+.rm .zone button:hover {
+  outline: 1px solid #fff;
+}
+.rm .zone .alt.on {
+  background: #b84922;
+}
+.rm .anatomy path {
+  fill: #4c5c45;
+  stroke: #e5b969;
+}
+.rm .budget,
+.rm section.contract {
+  background:
+    linear-gradient(95deg, #0d1b19f2, #171d16a1),
+    url(art/ledger.webp) center/cover;
+}
+.rm .budget {
+  min-height: 100%;
+  padding: 14px;
+}
+.rm .budget .rm-num {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #172820d9;
+  border: 1px solid #86764f;
+  border-left: 4px solid #ae773a;
+}
+.rm .budget .rm-num input {
+  width: 93px;
+  margin: 0;
+  color: #f9ce79;
+}
+.rm .budget .rm-grid {
+  gap: 7px;
+}
+.rm .item-art,
+.rm .thumb {
+  float: right;
+  object-fit: cover;
+  border: 2px solid #ac925e;
+  width: 168px;
+  margin: 2px 0 8px 12px;
+  box-shadow: 2px 3px 6px #0008;
+}
+.rm .thumb {
+  width: 54px;
+}
+.rm .equipment > label:first-of-type {
+  overflow: hidden;
+}
+.rm .equipment textarea {
+  background: #10201df2;
+}
+.rm .track {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.rm .track > div {
+  background: #13201df2;
+  border: 1px solid #8a805c;
+  padding: 4px;
+  text-align: center;
+  display: grid;
+  grid-template-rows: 24px 1fr 23px;
+  font-size: 12px;
+}
+.rm .track b {
+  font:
+    17px "Segoe UI Emoji",
+    sans-serif;
+}
+.rm .track strong {
+  color: var(--amber);
+  font-size: 16px;
+}
+.rm .track .agreed {
+  background: #554220;
+  outline: 2px solid #febc60;
+}
+.rm .contract .crew {
+  max-height: 105px;
+  overflow: auto;
+  border: 1px dashed #84885d;
+  padding: 4px;
+}
+.rm .contract button {
+  margin: 4px;
+}
+.rm .contract p {
+  margin: 5px 0;
+  padding: 3px;
+  background: #091613b5;
+}
+.rm .contract article > label {
+  margin-top: 5px;
+}
+.rm .contract textarea {
+  min-height: 72px;
+}
+.rm .contract .rm-grid {
+  align-items: start;
+}
+.rm button:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.rm .ledger,
+.rm .identity,
+.rm .kin {
+  padding: 5px;
+}
+.rm .paper .stat {
+  min-height: 23px;
+}
+.rm .paper .stat input {
+  height: 22px;
+}
+.rm .identity label {
+  margin-bottom: 1px;
+}
+.rm .identity button {
+  height: 128px;
+}
+.rm .paper {
+  gap: 6px 12px;
+}
+.rm .contract .track b {
+  color: #fbcc7a;
+}
+.rm .contract .track b:not(:empty) {
+  text-shadow: 0 0 4px #f6dfa1;
+}
+.rm .contract article p {
+  line-height: 1.55;
+}
+.rm .paper button[data-cmd^="potential:"] {
+  font: 15px rm0;
+}
+.rm section > .rm-grid > div:not(.rm-row) {
+  background-color: #10201dda;
+}
+.rm .ledger,
+.rm .identity {
+  background: linear-gradient(100deg, #15241dee, #15241dcc);
+}
+.rm select[data-use] {
+  flex: 1;
+  min-width: 120px;
+}
+.rm .paper .potential button[data-cmd^="potential:"] {
+  color: #efc174;
+}
+
+.rm .paper button .die,
+.rm .die {
+  display: inline-block;
+  vertical-align: -2px;
+  box-sizing: border-box;
+  font-size: 0;
+  width: 14px;
+  height: 14px;
+  transform: rotate(-8deg);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at center, #1d211c 1.2px, transparent 1.6px),
+    radial-gradient(circle at 24% 24%, #1d211c 1.1px, transparent 1.6px),
+    radial-gradient(circle at 76% 76%, #1d211c 1.1px, transparent 1.6px),
+    radial-gradient(circle at 24% 76%, #1d211c 1.1px, transparent 1.6px),
+    radial-gradient(circle at 76% 24%, #1d211c 1.1px, transparent 1.6px),
+    #edba69;
+  box-shadow: 1px 1px #1c110b;
+  margin: 0 3px 0 1px;
+}
+.rm button:hover .die {
+  transform: rotate(12deg);
+  background-color: #fff1b1;
+}
+
+.rm button:has(.die) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  line-height: 1.15;
+}
+.rm .paper .stat button:has(.die) {
+  justify-content: flex-start;
+}
+.rm .die,
+.rm .paper button .die {
+  line-height: 0;
+  overflow: hidden;
+  flex: none;
+}

@@ -2,7 +2,7 @@
   "id": "red-markets-ru",
   "title": "Red Markets • Красные рынки",
   "description": "Неофициальная русская система: Добытчики и проверки Прибыли. По игре Caleb Stokes / Hebanon Games.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "compatibility": {
     "minimum": "12",
     "verified": "12.343",
@@ -15,7 +15,8 @@
   ],
   "documentTypes": {
     "Actor": {
-      "taker": {}
+      "taker": {},
+      "contract": {}
     },
     "Item": {
       "gear": {},
@@ -24,11 +25,11 @@
     }
   },
   "esmodules": ["main.mjs"],
-  "styles": ["sheet.css", "folio.css"],
-  "background": "systems/red-markets-ru/loss.svg",
+  "styles": ["sheet.css", "folio.css", "loss.css"],
+  "background": "systems/red-markets-ru/art/loss.webp",
   "url": "https://github.com/yulaunaumov-a11y/red-markets-ru",
   "manifest": "https://raw.githubusercontent.com/yulaunaumov-a11y/red-markets-ru/main/system.json",
-  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.2.0.zip",
+  "download": "https://github.com/yulaunaumov-a11y/red-markets-ru/archive/refs/tags/v0.3.0.zip",
   "packs": [
     {
       "name": "gear",
@@ -73,6 +74,18 @@
         "PLAYER": "OBSERVER",
         "ASSISTANT": "OWNER"
       }
+    }
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "labels.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "labels.json"
     }
   ]
 }

@@ -8,7 +8,7 @@ test("Инвентарь, экранирование и вкладки", () => {
   for (let i = 0; i < kits.length; i++)
     assert.ok(kit(i).every((g) => g.price > 0));
   for (const wizard of [false, true])
-    for (let i = 0; i < (wizard ? 7 : 5); i++) {
+    for (let i = 0; i < (wizard ? 7 : 3); i++) {
       const html = render(d, i, wizard);
       assert.ok(html.includes("Добытчик"));
       assert.ok(!html.includes("<img onerror"));
